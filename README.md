@@ -54,23 +54,23 @@ Because the two calculate multi-season values differently, career numbers can di
 
 ### Power BI
 
-!\[Overview page: league trend and KPIs](docs/images/powerbi-overview.png)
+![Overview page: league trend and KPIs](docs/images/powerbi-overview.png)
 
-!\[Leaderboards page](docs/images/powerbi-leaderboards.png)
+![Leaderboards page](docs/images/powerbi-leaderboards.png)
 
-!\[Player Profile page: a player against the position average](docs/images/powerbi-profile.png)
+![Player Profile page: a player against the position average](docs/images/powerbi-profile.png)
 
 ### Streamlit
 
 ![NFL dashboard demo cycling through QB leaderboard, WR leaderboard, and player search](docs/images/dashboard-demo.gif)
 
-!\[QB leaderboard showing Snap Efficiency career split rankings](docs/images/qb-leaderboard.png)
+![QB leaderboard showing Snap Efficiency career split rankings](docs/images/qb-leaderboard.png)
 
 ![WR leaderboard showing Consistency Score 1-year split rankings](docs/images/wr-leaderboard.png)
 
-!\[Player Search results for Aaron Rodgers with career stats](docs/images/player-search.png)
+![Player Search results for Aaron Rodgers with career stats](docs/images/player-search.png)
 
-!\[Methodology page explaining Snap Efficiency, Consistency Score, thresholds, and data sources](docs/images/methodology.png)
+![Methodology page explaining Snap Efficiency, Consistency Score, thresholds, and data sources](docs/images/methodology.png)
 
 ## Tech stack
 
