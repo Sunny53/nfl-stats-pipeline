@@ -4,7 +4,7 @@
 
 An end-to-end analytics project on NFL quarterback and wide receiver performance. A Python ETL pipeline pulls weekly player stats and offensive snap counts, joins them across datasets, computes custom efficiency and consistency metrics, and loads a star-schema PostgreSQL database. Two front ends: an interactive **Power BI report** for analysis and a **Streamlit app** with 12 leaderboard views.
 
-[**Power BI report**](https://app.powerbi.com/view?r=eyJrIjoiNzhiZDEyNmItNmViNy00MmZiLWE2MzUtMDljNTg5ZDgzOTUzIiwidCI6IjQ3YjVmODA0LWRjNGQtNGFjYi05NTQ2LTgyMjM3ZTJkNGViOCIsImMiOjZ9) | [**PDF of the report**](docs/nfl_analytics_test.pdf) | [**Streamlit app**](https://nfl-stats-pipeline.streamlit.app/) (free hosting: if the app has been idle, click the wake-up button and give it about 30 seconds) 
+[**Power BI report**](https://app.powerbi.com/view?r=eyJrIjoiNzhiZDEyNmItNmViNy00MmZiLWE2MzUtMDljNTg5ZDgzOTUzIiwidCI6IjQ3YjVmODA0LWRjNGQtNGFjYi05NTQ2LTgyMjM3ZTJkNGViOCIsImMiOjZ9) | [**PDF of the report**](docs/NFL_dashboard.pdf) | [**Streamlit app**](https://nfl-stats-pipeline.streamlit.app/) (free hosting: if the app has been idle, click the wake-up button and give it about 30 seconds) 
 
 **Current data:** 440 players, 1,469 qualified player-seasons, 11 seasons (2015-2025).
 
@@ -30,6 +30,7 @@ flowchart LR
     L --> D[(Supabase PostgreSQL<br/>dim_players, fact_player_seasons)]
     D --> V[12 SQL leaderboard views]
     V --> S[Streamlit dashboard]
+    D -->|read-only role| P[Power BI report<br/>DAX measures]
 ```
 
 ## Two front ends
@@ -45,18 +46,22 @@ Because the two calculate multi-season values differently, career numbers can di
 
 ### Power BI report
 
-* **Model:** a star schema with `dim\_players`, `dim\_season` and `fact\_player\_seasons`, connected to Supabase through a read-only Postgres role.
+* **Model:** a star schema with `dim_players`, `dim_season` and `fact_player_seasons`, connected to Supabase through a read-only Postgres role.
 * **DAX techniques:** ratio measures built from base totals, `RANKX` with `ALLSELECTED`, what-if parameters (minimum snaps, Top N), a field parameter metric switcher, prior-year comparison, dynamic titles, conditional team colors, and drill-through to a player profile.
 * **Pages:** Overview (league trend and KPIs), Leaderboards, Efficiency vs Consistency (scatter), Player Profile (drill-through, compared with the position average), and a Methodology page.
-* **Source:** the report project is in [`powerbi/`](powerbi/) as a Power BI Project (`.pbip`), so the model and measures are readable in the repo. The DAX is also in [`powerbi/nfl\_measures.dax`](powerbi/nfl_measures.dax).
+* **Source:** the report project is in [`powerbi/`](powerbi/) as a Power BI Project (`.pbix`), so the model and measures are readable in the repo. The DAX is also in [`powerbi/nfl_measures.dax`](powerbi/nfl_measures.dax).
 
 ## Screenshots
 
 ### Power BI
 
+![Methodology page:](docs/images/powerbi-methodology.png)
+
 ![Overview page: league trend and KPIs](docs/images/powerbi-overview.png)
 
 ![Leaderboards page](docs/images/powerbi-leaderboards.png)
+
+![Efficiency vs Consistency](docs/images/powerbi-scatterplot.png)
 
 ![Player Profile page: a player against the position average](docs/images/powerbi-profile.png)
 
@@ -108,8 +113,8 @@ Schema definitions live in `database/schema.sql` and the leaderboard views in `d
 
 **Snap Efficiency**: yards produced per offensive snap.
 
-* QB: `passing\_yards / offensive\_snaps`
-* WR: `receiving\_yards / offensive\_snaps`
+* QB: `passing_yards / offensive_snaps`
+* WR: `receiving_yards / offensive_snaps`
 
 **Consistency Score**: how steady a player is week to week, based on the Coefficient of Variation (CV) of weekly yards, computed from game-level data *before* it is aggregated to seasons.
 
@@ -134,9 +139,9 @@ Edge cases: a single-game season gets a neutral 50 (CV is undefined), and a seas
 * **Three-dataset join.** Snap counts use PFR player IDs and weekly stats use GSIS IDs, so a third ID crosswalk dataset maps one to the other before joining on player, season, and week.
 * **Regular season only.** The regular-season filter is applied to the weekly and snap datasets independently so playoff games don't inflate seasonal totals.
 * **Dynamic season range.** The season range is computed from the current date, so new seasons are picked up without code changes.
-* **Latest player identity.** Player names come from nflreadpy's `player\_display\_name`, and the player dimension keeps each player's latest name and position.
+* **Latest player identity.** Player names come from nflreadpy's `player_display_name`, and the player dimension keeps each player's latest name and position.
 * **Edge cases handled explicitly.** Missing IDs, null snap counts, zero production, and single-game seasons each have defined behavior and unit tests.
-* **Secure database access.** User-driven queries are parameterized, dynamic view names are checked against whitelists (`VALID\_POSITIONS`, `VALID\_METRICS`, `VALID\_SPLITS`), secrets live in Streamlit's secrets manager or a gitignored `.env`, and nothing is hardcoded in source. The Power BI report connects with a separate read-only role.
+* **Secure database access.** User-driven queries are parameterized, dynamic view names are checked against whitelists (`VALID_POSITIONS`, `VALID_METRICS`, `VALID_SPLITS`), secrets live in Streamlit's secrets manager or a gitignored `.env`, and nothing is hardcoded in source. The Power BI report connects with a separate read-only role.
 * **Metrics in the BI layer.** The Power BI report stores raw components and calculates ratios in DAX, so a weighted multi-season value and any filter combination come from one measure instead of one SQL view per case.
 
 ## Data quality
@@ -145,7 +150,7 @@ Extraction logs the number of snap-count rows without a PFR-to-GSIS crosswalk an
 
 ## Leaderboard views
 
-12 views, one per combination of position (QB, WR), metric (snap efficiency, consistency), and time split (1 year, 5 year, career), for example `vw\_leaderboard\_qb\_consistency\_5yr`. In these views, career values are the unweighted average of a player's qualified seasons.
+12 views, one per combination of position (QB, WR), metric (snap efficiency, consistency), and time split (1 year, 5 year, career), for example `vw_leaderboard_qb_consistency_5yr`. In these views, career values are the unweighted average of a player's qualified seasons.
 
 ## Known limitations
 
@@ -233,9 +238,9 @@ nfl-stats-pipeline/
 * \[x] Real consistency score from weekly data
 * \[x] 12 SQL leaderboard views
 * \[x] Unit tests and CI
-* \[x] Migrate extraction from `nfl\_data\_py` to `nflreadpy`; include the latest completed season
+* \[x] Migrate extraction from `nfl_data_py` to `nflreadpy`; include the latest completed season
 * \[x] Power BI report with DAX measures, drill-through, and a methodology page
-* \[ ] Weekly fact table (`fact\_player\_weeks`) with the team on every game, to fix split-team seasons and recompute multi-season consistency from weekly data
+* \[ ] Weekly fact table (`fact_player_weeks`) with the team on every game, to fix split-team seasons and recompute multi-season consistency from weekly data
 * \[ ] Current-season time split: add an in-progress "Current season" option alongside 1 year, 5 year, and Career in the leaderboards. It would pull the live season from nflreadpy (player stats refresh nightly after game days), use thresholds scaled to games played so far, label results as in progress, and keep the season out of the 5-year and Career views until it finishes.
 * \[ ] Scheduled in-season refresh: run the pipeline weekly during the season with a GitHub Actions workflow, using the database connection string stored as a repository secret.
 * \[ ] Clutch Performance Index
