@@ -4,7 +4,7 @@
 
 An end-to-end analytics project on NFL quarterback and wide receiver performance. A Python ETL pipeline pulls weekly player stats and offensive snap counts, joins them across datasets, computes custom efficiency and consistency metrics, and loads a star-schema PostgreSQL database. Two front ends: an interactive **Power BI report** for analysis and a **Streamlit app** with 12 leaderboard views.
 
-[**Power BI report**](https://app.powerbi.com/view?r=eyJrIjoiNzhiZDEyNmItNmViNy00MmZiLWE2MzUtMDljNTg5ZDgzOTUzIiwidCI6IjQ3YjVmODA0LWRjNGQtNGFjYi05NTQ2LTgyMjM3ZTJkNGViOCIsImMiOjZ9) | [**PDF of the report**](docs/NFL_Dashboard.pdf) | [**Streamlit app**](https://nfl-stats-pipeline.streamlit.app/) (free hosting: if the app has been idle, click the wake-up button and give it about 30 seconds) 
+[**Power BI report**](https://app.powerbi.com/view?r=eyJrIjoiNzhiZDEyNmItNmViNy00MmZiLWE2MzUtMDljNTg5ZDgzOTUzIiwidCI6IjQ3YjVmODA0LWRjNGQtNGFjYi05NTQ2LTgyMjM3ZTJkNGViOCIsImMiOjZ9) | [**PDF of the report**](docs/nfl_analytics_test.pdf) | [**Streamlit app**](https://nfl-stats-pipeline.streamlit.app/) (free hosting: if the app has been idle, click the wake-up button and give it about 30 seconds) 
 
 **Current data:** 440 players, 1,469 qualified player-seasons, 11 seasons (2015-2025).
 
@@ -82,23 +82,23 @@ Extraction uses `nflreadpy` for weekly stats, snap counts, and the player-ID cro
 
 ```mermaid
 erDiagram
-    dim\_players ||--o{ fact\_player\_seasons : "player\_id"
-    dim\_players {
-        text player\_id PK
+    dim_players ||--o{ fact_player_seasons : "player_id"
+    dim_players {
+        text player_id PK
         text name
         text position
     }
-    fact\_player\_seasons {
-        text player\_id FK
-        int season\_year
+    fact_player_seasons {
+        text player_id FK
+        int season_year
         text team
         int games
         int snaps
         int attempts
         int yards
-        numeric snap\_efficiency
-        numeric weekly\_cv
-        numeric consistency\_score
+        numeric snap_efficiency
+        numeric weekly_cv
+        numeric consistency_score
     }
 ```
 
