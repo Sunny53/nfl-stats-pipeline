@@ -4,7 +4,7 @@
 
 An end-to-end analytics project on NFL quarterback and wide receiver performance. A Python ETL pipeline pulls weekly player stats and offensive snap counts, joins them across datasets, computes custom efficiency and consistency metrics, and loads a star-schema PostgreSQL database. Two front ends: an interactive **Power BI report** for analysis and a **Streamlit app** with 12 leaderboard views.
 
-[**Power BI report**](TODO_POWERBI_URL) | [**PDF of the report**](docs/NFL_Dashboard.pdf) | [**Streamlit app**](https://nfl-stats-pipeline.streamlit.app/) (free hosting: if the app has been idle, click the wake-up button and give it about 30 seconds) 
+[**Power BI report**](https://app.powerbi.com/view?r=eyJrIjoiNzhiZDEyNmItNmViNy00MmZiLWE2MzUtMDljNTg5ZDgzOTUzIiwidCI6IjQ3YjVmODA0LWRjNGQtNGFjYi05NTQ2LTgyMjM3ZTJkNGViOCIsImMiOjZ9) | [**PDF of the report**](docs/NFL_Dashboard.pdf) | [**Streamlit app**](https://nfl-stats-pipeline.streamlit.app/) (free hosting: if the app has been idle, click the wake-up button and give it about 30 seconds) 
 
 **Current data:** 440 players, 1,469 qualified player-seasons, 11 seasons (2015-2025).
 
@@ -14,8 +14,8 @@ Which quarterbacks and receivers are both **efficient** (yards per offensive sna
 
 ### Key findings
 
-* **QB efficiency has drifted down since its peak.** League-wide QB yards per snap peaked around TODO\_PEAK\_YEAR (TODO\_PEAK\_VALUE) and was TODO\_LATEST\_VALUE in TODO\_LATEST\_YEAR.
-* **Efficiency and consistency are only loosely related.** TODO: one sentence about who sits in the efficient-and-steady corner of the scatter for the latest season.
+* **QB efficiency has drifted down since its peak.** League-wide QB yards per snap peaked around 2018 at about 3.96 and was 3.62 in 2025.
+* **Efficiency and consistency are only loosely related.** In the 2025 season, the following are the only QBs above average on both efficiency and consistency(800 snaps min): Matthew Stafford, Dak Prescott, Sam Darnold, Patrick Mahomes, Jared Goff, and Drake Maye. 
 * **Pooled career rankings reward small samples unless a minimum is set.** With a low snap minimum over 11 seasons, a quarterback with roughly 1,000 snaps can land in a career top 10, so the report exposes the minimum as a slicer.
 
 ## Architecture
