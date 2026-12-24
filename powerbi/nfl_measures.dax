@@ -1,0 +1,284 @@
+// =====================================================================
+// NFL QB/WR Analytics: DAX for the v1 (season-level) model
+// Source tables: fact_player_seasons, dim_players
+// Each "// ===" block below is ONE object. Paste them one at a time:
+//   - Calculated tables: Modeling > New table
+//   - Measures: create a blank table named _Measures (Home > Enter data),
+//     then right-click it > New measure
+// Not run in Power BI here: paste, check for red squiggles, and
+// tie out against the Streamlit app (see build guide).
+// =====================================================================
+
+
+// === CALCULATED TABLE: dim_season ====================================
+// Relate dim_season[season_year] (1) -> fact_player_seasons[season_year] (*)
+dim_season =
+DISTINCT (
+    SELECTCOLUMNS (
+        fact_player_seasons,
+        "season_year", fact_player_seasons[season_year]
+    )
+)
+
+
+// === CALCULATED TABLE: Min Snaps (what-if parameter) =================
+// Creates column [Value]. Use as a slicer.
+Min Snaps = GENERATESERIES ( 0, 1200, 50 )
+
+
+// === CALCULATED TABLE: Top N (what-if parameter) =====================
+Top N = GENERATESERIES ( 5, 30, 5 )
+
+
+// ---------------------------------------------------------------------
+// BASE MEASURES (raw components; ratios are computed from these)
+// ---------------------------------------------------------------------
+
+// === MEASURE: Players
+Players = DISTINCTCOUNT ( fact_player_seasons[player_id] )
+
+// === MEASURE: Player Seasons
+Player Seasons = COUNTROWS ( fact_player_seasons )
+
+// === MEASURE: Seasons Played
+Seasons Played = DISTINCTCOUNT ( fact_player_seasons[season_year] )
+
+// === MEASURE: Games
+Games = SUM ( fact_player_seasons[games] )
+
+// === MEASURE: Snaps
+Snaps = SUM ( fact_player_seasons[snaps] )
+
+// === MEASURE: Attempts
+Attempts = SUM ( fact_player_seasons[attempts] )
+
+// === MEASURE: Yards
+Yards = SUM ( fact_player_seasons[yards] )
+
+// === MEASURE: TDs
+TDs = SUM ( fact_player_seasons[tds] )
+
+// === MEASURE: INTs
+INTs = SUM ( fact_player_seasons[ints] )
+
+
+// ---------------------------------------------------------------------
+// METRICS
+// ---------------------------------------------------------------------
+
+// Weighted: total yards / total snaps. For a multi-season selection this
+// is NOT an average of season ratios, so a 1-season player can't
+// outrank a long-term performer on a small sample.
+// === MEASURE: Snap Efficiency
+Snap Efficiency = DIVIDE ( [Yards], [Snaps] )
+
+// QB only. For WRs, the stored `attempts` column is not targets
+// (see build guide), so this returns blank when WR is selected.
+// === MEASURE: QB Yards per Attempt
+QB Yards per Attempt =
+CALCULATE (
+    DIVIDE ( [Yards], [Attempts] ),
+    KEEPFILTERS ( dim_players[position] = "QB" )
+)
+
+// Games-weighted average of the pipeline's season consistency_score.
+// v1 approximation: the true multi-season score needs weekly rows (v2).
+// === MEASURE: Consistency Score
+Consistency Score =
+VAR _scored =
+    FILTER ( fact_player_seasons, NOT ISBLANK ( fact_player_seasons[consistency_score] ) )
+RETURN
+    DIVIDE (
+        SUMX ( _scored, fact_player_seasons[consistency_score] * fact_player_seasons[games] ),
+        SUMX ( _scored, fact_player_seasons[games] )
+    )
+
+
+// ---------------------------------------------------------------------
+// TIME INTELLIGENCE
+// ---------------------------------------------------------------------
+
+// === MEASURE: Latest Season
+Latest Season = CALCULATE ( MAX ( fact_player_seasons[season_year] ), ALL ( fact_player_seasons ) )
+
+// === MEASURE: Snap Efficiency PY
+Snap Efficiency PY =
+VAR _cur = MAX ( dim_season[season_year] )
+RETURN
+    CALCULATE ( [Snap Efficiency], dim_season[season_year] = _cur - 1 )
+
+// === MEASURE: Snap Efficiency YoY
+Snap Efficiency YoY =
+IF (
+    NOT ISBLANK ( [Snap Efficiency] ) && NOT ISBLANK ( [Snap Efficiency PY] ),
+    [Snap Efficiency] - [Snap Efficiency PY]
+)
+
+
+// ---------------------------------------------------------------------
+// LEADERBOARD LOGIC
+// ---------------------------------------------------------------------
+
+// === MEASURE: Min Snaps Value
+Min Snaps Value = SELECTEDVALUE ( 'Min Snaps'[Value], 300 )
+
+// === MEASURE: Top N Value
+Top N Value = SELECTEDVALUE ( 'Top N'[Value], 10 )
+
+// Ranks only players who meet the minimum-snap slicer.
+// === MEASURE: Efficiency Rank
+Efficiency Rank =
+VAR _pool =
+    FILTER (
+        ALLSELECTED ( dim_players ),
+        [Snaps] >= [Min Snaps Value]
+    )
+RETURN
+    IF (
+        HASONEVALUE ( dim_players[player_id] ) && [Snaps] >= [Min Snaps Value],
+        RANKX ( _pool, [Snap Efficiency], , DESC, DENSE )
+    )
+
+// Use as a visual-level filter on leaderboard tables: "is 1".
+// === MEASURE: Show In Leaderboard
+Show In Leaderboard =
+IF ( NOT ISBLANK ( [Efficiency Rank] ) && [Efficiency Rank] <= [Top N Value], 1 )
+
+
+// ---------------------------------------------------------------------
+// LABELS / TITLES
+// ---------------------------------------------------------------------
+
+// === MEASURE: Season Range Label
+Season Range Label =
+VAR _lo = MIN ( dim_season[season_year] )
+VAR _hi = MAX ( dim_season[season_year] )
+RETURN
+    IF ( _lo = _hi, FORMAT ( _lo, "0" ), FORMAT ( _lo, "0" ) & "–" & FORMAT ( _hi, "0" ) )
+
+// Bind to a visual title via fx > Field value.
+// === MEASURE: Leaderboard Title
+Leaderboard Title =
+"Top " & [Top N Value] & " " & SELECTEDVALUE ( dim_players[position], "QB/WR" )
+    & " by snap efficiency, " & [Season Range Label]
+
+// v1 limitation: one team per player-season (pipeline stores a single
+// value). Shows "Multiple" when the selection spans several teams.
+// === MEASURE: Team
+Team = SELECTEDVALUE ( fact_player_seasons[team], "Multiple" )
+
+// === MEASURE: Last Refresh
+Last Refresh = "Data refreshed " & FORMAT ( MAX ( fact_player_seasons[loaded_at] ), "mmm d, yyyy" )
+
+
+// =====================================================================
+// FIELD PARAMETER (build with the UI, not by hand)
+// Modeling > New parameter > Fields. Add: Snap Efficiency,
+// QB Yards per Attempt, Consistency Score, Yards, TDs. Name it "Metric".
+// Then use it as the value field in leaderboard visuals.
+// =====================================================================
+
+
+// =====================================================================
+// ADDED FOR OVERVIEW + PLAYER PROFILE PAGES
+// =====================================================================
+
+// Best player in the current slicer selection (respects Min Snaps).
+// === MEASURE: Top Efficiency Player
+Top Efficiency Player =
+VAR _top =
+    TOPN (
+        1,
+        FILTER ( ALLSELECTED ( dim_players ), [Snaps] >= [Min Snaps Value] ),
+        [Snap Efficiency], DESC
+    )
+RETURN
+    MAXX ( _top, dim_players[name] )
+
+// === MEASURE: Top Efficiency Value
+Top Efficiency Value =
+VAR _top =
+    TOPN (
+        1,
+        FILTER ( ALLSELECTED ( dim_players ), [Snaps] >= [Min Snaps Value] ),
+        [Snap Efficiency], DESC
+    )
+RETURN
+    MAXX ( _top, [Snap Efficiency] )
+
+// === MEASURE: Player Name
+Player Name = SELECTEDVALUE ( dim_players[name], "Select a player" )
+
+// === MEASURE: Player Position
+Player Position = SELECTEDVALUE ( dim_players[position], "" )
+
+// Team in the player's most recent season in context.
+// === MEASURE: Latest Team
+Latest Team =
+VAR _last = MAX ( fact_player_seasons[season_year] )
+RETURN
+    CALCULATE (
+        SELECTEDVALUE ( fact_player_seasons[team], "Multiple" ),
+        fact_player_seasons[season_year] = _last
+    )
+
+// Snap efficiency of ALL qualified players at the profiled player's position.
+// Only meaningful when a single player is selected (drill-through).
+// === MEASURE: Position Avg Snap Efficiency
+Position Avg Snap Efficiency =
+VAR _pos = SELECTEDVALUE ( dim_players[position] )
+RETURN
+    IF (
+        NOT ISBLANK ( _pos ) && NOT ISBLANK ( [Snap Efficiency] ),
+        CALCULATE ( [Snap Efficiency], REMOVEFILTERS ( dim_players ), dim_players[position] = _pos )
+    )
+
+// STRETCH: share of same-position players this player beats (0 to 1).
+// Format as percentage. Not tested here; send me any error.
+// === MEASURE: Peer Percentile
+Peer Percentile =
+VAR _pos = SELECTEDVALUE ( dim_players[position] )
+VAR _me  = [Snap Efficiency]
+VAR _peers =
+    CALCULATETABLE (
+        VALUES ( dim_players[player_id] ),
+        REMOVEFILTERS ( dim_players ),
+        dim_players[position] = _pos
+    )
+VAR _vals =
+    ADDCOLUMNS (
+        _peers,
+        "@eff", CALCULATE ( [Snap Efficiency], REMOVEFILTERS ( dim_players[name] ) )
+    )
+VAR _valid = FILTER ( _vals, NOT ISBLANK ( [@eff] ) )
+VAR _n     = COUNTROWS ( _valid )
+VAR _below = COUNTROWS ( FILTER ( _valid, [@eff] < _me ) )
+RETURN
+    IF ( NOT ISBLANK ( _me ) && _n > 1, DIVIDE ( _below, _n - 1 ) )
+
+
+// =====================================================================
+// TEAM COLORS (for conditional formatting)
+// Approximate primary team colors. Unmapped teams fall back to grey.
+// OAK / SD / STL are the earlier abbreviations of LV / LAC / LA.
+// Check your data: a table visual with DISTINCT team values will show
+// whether any abbreviation is missing from this list.
+// To use as a calculated column on fact_player_seasons instead, replace
+// [Latest Team] with fact_player_seasons[team].
+// =====================================================================
+
+// === MEASURE: Team Color
+Team Color =
+SWITCH (
+    [Latest Team],
+    "ARI", "#97233F", "ATL", "#A71930", "BAL", "#241773", "BUF", "#00338D",
+    "CAR", "#0085CA", "CHI", "#0B162A", "CIN", "#FB4F14", "CLE", "#FF3C00",
+    "DAL", "#003594", "DEN", "#FB4F14", "DET", "#0076B6", "GB",  "#203731",
+    "HOU", "#03202F", "IND", "#002C5F", "JAX", "#006778", "KC",  "#E31837",
+    "LA",  "#FFA300", "STL", "#FFA300", "LAC", "#0080C6", "SD",  "#0080C6",
+    "LV",  "#000000", "OAK", "#000000", "MIA", "#008E97", "MIN", "#4F2683",
+    "NE",  "#002244", "NO",  "#D3BC8D", "NYG", "#0B2265", "NYJ", "#125740",
+    "PHI", "#004C54", "PIT", "#FFB612", "SEA", "#69BE28", "SF",  "#AA0000",
+    "TB",  "#D50A0A", "TEN", "#4B92DB", "WAS", "#5A1414",
+    "#6C757D"
+)
