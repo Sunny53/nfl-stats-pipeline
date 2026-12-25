@@ -15,7 +15,7 @@ Which quarterbacks and receivers are both **efficient** (yards per offensive sna
 ### Key findings
 
 * **QB efficiency has drifted down since its peak.** League-wide QB yards per snap peaked around 2018 at about 3.96 and was 3.62 in 2025.
-* **Efficiency and consistency are only loosely related.** In the 2025 season, the following are the only QBs above average on both efficiency and consistency(800 snaps min): Matthew Stafford, Dak Prescott, Sam Darnold, Patrick Mahomes, Jared Goff, and Drake Maye. 
+* **Efficiency and consistency are moderately related, more so for receivers.** Across qualified player-seasons the correlation is r = 0.34 for QBs and r = 0.50 for WRs (partly by construction, since both metrics come from the same weekly yards). In 2025, six QBs are above the average of qualified QBs (800+ snaps) on both measures: Matthew Stafford, Dak Prescott, Sam Darnold, Patrick Mahomes, Jared Goff, and Drake Maye. Among WRs with 800+ snaps, seven clear the average on both: George Pickens, Zay Flowers, Amon-Ra St. Brown, Ja'Marr Chase, Alec Pierce, Chris Olave, and Jaxon Smith-Njigba, who sits well apart from the rest.
 * **Pooled career rankings reward small samples unless a minimum is set.** With a low snap minimum over 11 seasons, a quarterback with roughly 1,000 snaps can land in a career top 10, so the report exposes the minimum as a slicer.
 
 ## Architecture
@@ -201,7 +201,7 @@ python -m streamlit run streamlit_app/app.py
 
 ### Open the Power BI project
 
-Open `powerbi/` in Power BI Desktop (Windows) using the `.pbip` file. Data is imported from Postgres, so you will need to point the connection at your own database and credentials (a read-only role is recommended; passwords are not stored in the repo).
+Open `powerbi/` in Power BI Desktop (Windows) using the `.pbix` file. Data is imported from Postgres, so you will need to point the connection at your own database and credentials (a read-only role is recommended; passwords are not stored in the repo).
 
 ## Tests
 
