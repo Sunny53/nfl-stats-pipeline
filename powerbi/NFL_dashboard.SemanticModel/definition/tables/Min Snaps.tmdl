@@ -1,0 +1,23 @@
+table 'Min Snaps'
+	lineageTag: 6161b40a-83f3-432d-bd7b-951eb840e915
+
+	measure Measure
+		lineageTag: 66ac7361-d02d-442e-9f37-df9000cea9a4
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	column Value
+		formatString: 0
+		lineageTag: c2d314c6-22ea-4a70-b8a7-30506131b696
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Min Snaps' = calculated
+		mode: import
+		source = GENERATESERIES ( 0, 1200, 50 )
+
+	annotation PBI_Id = 07450583d9f54148bfdab3a7275cfbf2
+

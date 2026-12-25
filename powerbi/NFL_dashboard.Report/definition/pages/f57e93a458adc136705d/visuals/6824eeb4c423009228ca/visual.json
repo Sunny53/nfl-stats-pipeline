@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "6824eeb4c423009228ca",
+  "position": {
+    "x": 440,
+    "y": 301.66666666666669,
+    "z": 3000,
+    "height": 118.33333333333334,
+    "width": 200,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Snap Efficiency"
+                }
+              },
+              "queryRef": "_Measures.Snap Efficiency",
+              "nativeQueryRef": "Snap Efficiency"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

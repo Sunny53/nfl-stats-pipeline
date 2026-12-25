@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "b233f30a53a0927ebc3c",
+  "position": {
+    "x": 643.68000000000006,
+    "y": 50.4,
+    "z": 2000,
+    "height": 109.44,
+    "width": 321.12,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Player Position"
+                }
+              },
+              "queryRef": "_Measures.Player Position",
+              "nativeQueryRef": "Player Position"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

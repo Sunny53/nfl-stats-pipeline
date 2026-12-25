@@ -1,0 +1,20 @@
+relationship 6d0eb5b0-f54b-44d1-8a2b-a5aaa18c48f3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_players.created_at
+	toColumn: LocalDateTable_6a7bde2e-b0eb-481a-82fd-31a679ddff3d.Date
+
+relationship 4ab45662-1c35-4911-ba57-d6e87b4e5d70
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_player_seasons.loaded_at
+	toColumn: LocalDateTable_8f0f066b-ba4e-4181-8c26-0d95acc32747.Date
+
+relationship be60cab1-4240-47ee-9fa2-c55f970eb9af
+	fromColumn: fact_player_seasons.player_id
+	toColumn: dim_players.player_id
+
+	annotation PBI_IsFromSource = FS
+
+relationship 43632fa9-be6e-5978-594f-d920c0583980
+	fromColumn: fact_player_seasons.season_year
+	toColumn: dim_season.season_year
+

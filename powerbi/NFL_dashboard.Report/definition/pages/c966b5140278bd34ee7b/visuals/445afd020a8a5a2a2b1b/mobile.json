@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.11.0/schema.json",
+  "position": {
+    "x": 0,
+    "y": 559,
+    "z": 2000,
+    "height": 244,
+    "width": 324,
+    "tabOrder": 2000
+  },
+  "objects": {
+    "general": [
+      {
+        "properties": {
+          "paragraphs": [
+            {
+              "textRuns": [
+                {
+                  "value": "Data.",
+                  "textStyle": {
+                    "fontWeight": "bold",
+                    "fontSize": "14pt"
+                  }
+                },
+                {
+                  "value": " Weekly stats, snap counts and player IDs from nflreadpy, processed by a Python ETL pipeline into a Supabase Postgres star schema. Source code: ",
+                  "textStyle": {
+                    "fontSize": "14pt"
+                  }
+                },
+                {
+                  "value": " "
+                },
+                {
+                  "value": "https://github.com/Sunny53/nfl-stats-pipeline",
+                  "textStyle": {
+                    "fontWeight": "bold",
+                    "fontSize": "14pt"
+                  },
+                  "url": "https://github.com/Sunny53/nfl-stats-pipeline"
+                },
+                {
+                  "value": ".",
+                  "textStyle": {
+                    "fontSize": "14pt"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

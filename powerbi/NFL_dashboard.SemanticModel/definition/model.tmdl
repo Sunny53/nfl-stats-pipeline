@@ -1,0 +1,27 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_players","fact_player_seasons","_Measures","Table"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_players
+ref table DateTableTemplate_2d1930fe-5234-4e89-8e60-f884e7137bf1
+ref table LocalDateTable_6a7bde2e-b0eb-481a-82fd-31a679ddff3d
+ref table fact_player_seasons
+ref table LocalDateTable_8f0f066b-ba4e-4181-8c26-0d95acc32747
+ref table dim_season
+ref table 'Min Snaps'
+ref table 'Top N'
+ref table _Measures
+ref table Table
+
+ref cultureInfo en-US
+

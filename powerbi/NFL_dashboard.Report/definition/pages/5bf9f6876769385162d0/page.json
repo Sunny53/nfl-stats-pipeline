@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "5bf9f6876769385162d0",
+  "displayName": "Leaderboards",
+  "displayOption": "FitToWidth",
+  "height": 720,
+  "width": 1280
+}

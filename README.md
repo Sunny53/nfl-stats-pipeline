@@ -49,13 +49,11 @@ Because the two calculate multi-season values differently, career numbers can di
 * **Model:** a star schema with `dim_players`, `dim_season` and `fact_player_seasons`, connected to Supabase through a read-only Postgres role.
 * **DAX techniques:** ratio measures built from base totals, `RANKX` with `ALLSELECTED`, what-if parameters (minimum snaps, Top N), dynamic titles, conditional team colors, and drill-through to a player profile.
 * **Pages:** Overview (league trend and KPIs), Leaderboards, Efficiency vs Consistency (scatter), Player Profile (drill-through, compared with the position average), and a Methodology page.
-* **Source:** the report project is in [`powerbi/`](powerbi/) as a Power BI Project (`.pbix`), so the model and measures are readable in the repo. The DAX is also in [`powerbi/nfl_measures.dax`](powerbi/nfl_measures.dax).
+* **Source:** the report project is in [`powerbi/`](powerbi/) as a Power BI Project (`.pbip`), so the model and measures are readable in the repo. The DAX is also in [`powerbi/nfl_measures.dax`](powerbi/nfl_measures.dax).
 
 ## Screenshots
 
 ### Power BI
-
-![Methodology page:](docs/images/powerbi-methodology.png)
 
 ![Overview page: league trend and KPIs](docs/images/powerbi-overview.png)
 
@@ -64,6 +62,9 @@ Because the two calculate multi-season values differently, career numbers can di
 ![Efficiency vs Consistency](docs/images/powerbi-scatterplot.png)
 
 ![Player Profile page: a player against the position average](docs/images/powerbi-profile.png)
+
+![Methodology page:](docs/images/powerbi-methodology.png)
+
 
 ### Streamlit
 
@@ -201,7 +202,7 @@ python -m streamlit run streamlit_app/app.py
 
 ### Open the Power BI project
 
-Open `powerbi/` in Power BI Desktop (Windows) using the `.pbix` file. Data is imported from Postgres, so you will need to point the connection at your own database and credentials (a read-only role is recommended; passwords are not stored in the repo).
+Open `powerbi/` in Power BI Desktop (Windows) using the `.pbip` file. Data is imported from Postgres, so you will need to point the connection at your own database and credentials (a read-only role is recommended; passwords are not stored in the repo).
 
 ## Tests
 

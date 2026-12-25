@@ -1,0 +1,156 @@
+table fact_player_seasons
+	lineageTag: 6cb55887-03b9-4949-8369-bf91a9644559
+
+	column player_id
+		dataType: string
+		lineageTag: fd06b7ff-683f-4517-bfe1-02ced5c70540
+		summarizeBy: none
+		sourceColumn: player_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column season_year
+		dataType: int64
+		formatString: 0
+		lineageTag: abf789f0-054c-41b1-9f47-0084a3304803
+		summarizeBy: none
+		sourceColumn: season_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column team
+		dataType: string
+		lineageTag: d76bd3f7-f6d7-4dd0-ba8f-763b506246b8
+		summarizeBy: none
+		sourceColumn: team
+
+		annotation SummarizationSetBy = Automatic
+
+	column games
+		dataType: int64
+		formatString: 0
+		lineageTag: 8bde018a-2e67-4183-9459-fc8c60809d51
+		summarizeBy: sum
+		sourceColumn: games
+
+		annotation SummarizationSetBy = Automatic
+
+	column snaps
+		dataType: int64
+		formatString: 0
+		lineageTag: 35551d38-9ef6-4244-b52f-2ec65b18bddb
+		summarizeBy: sum
+		sourceColumn: snaps
+
+		annotation SummarizationSetBy = Automatic
+
+	column attempts
+		dataType: int64
+		formatString: 0
+		lineageTag: b789adce-a211-4fd7-91d5-7d0b73dc7d44
+		summarizeBy: sum
+		sourceColumn: attempts
+
+		annotation SummarizationSetBy = Automatic
+
+	column completions
+		dataType: int64
+		formatString: 0
+		lineageTag: dbe50235-5ac8-463d-97e1-9df063d2672e
+		summarizeBy: sum
+		sourceColumn: completions
+
+		annotation SummarizationSetBy = Automatic
+
+	column yards
+		dataType: int64
+		formatString: 0
+		lineageTag: a1e7d4c2-0f6c-4635-8b30-3be5674096b9
+		summarizeBy: sum
+		sourceColumn: yards
+
+		annotation SummarizationSetBy = Automatic
+
+	column tds
+		dataType: int64
+		formatString: 0
+		lineageTag: 47968985-2e0f-4225-bbe1-a0f954974a97
+		summarizeBy: sum
+		sourceColumn: tds
+
+		annotation SummarizationSetBy = Automatic
+
+	column ints
+		dataType: int64
+		formatString: 0
+		lineageTag: d1c30c83-e09c-4cd0-bf07-cd9fc2b8fe74
+		summarizeBy: sum
+		sourceColumn: ints
+
+		annotation SummarizationSetBy = Automatic
+
+	column snap_efficiency
+		dataType: double
+		lineageTag: f07c92fe-2b4b-41d1-9cba-ab39f5575951
+		summarizeBy: sum
+		sourceColumn: snap_efficiency
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column yards_per_attempt
+		dataType: double
+		lineageTag: a7eb8b00-2982-4206-9102-31fbbc0277c5
+		summarizeBy: sum
+		sourceColumn: yards_per_attempt
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column weekly_cv
+		dataType: double
+		lineageTag: 452f0f49-e18c-4294-90b4-f0391e0b8acf
+		summarizeBy: sum
+		sourceColumn: weekly_cv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column consistency_score
+		dataType: double
+		lineageTag: 298ecb43-7abb-4854-9831-471b6d05410d
+		summarizeBy: sum
+		sourceColumn: consistency_score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column loaded_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c429531b-89ef-42c8-8016-8ace8bbef1a5
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+		variation Variation
+			isDefault
+			relationship: 4ab45662-1c35-4911-ba57-d6e87b4e5d70
+			defaultHierarchy: LocalDateTable_8f0f066b-ba4e-4181-8c26-0d95acc32747.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_player_seasons = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("aws-1-us-east-2.pooler.supabase.com:5432", "postgres"),
+				    public_fact_player_seasons = Source{[Schema="public",Item="fact_player_seasons"]}[Data]
+				in
+				    public_fact_player_seasons
+
+	changedProperty = Name
+

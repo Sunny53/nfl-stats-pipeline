@@ -1,0 +1,17 @@
+table dim_season
+	lineageTag: a80d998a-3509-4ac7-9162-f69ff27d22b7
+
+	column season_year
+		lineageTag: c47a5af4-fe5c-45cc-a062-133a3dd81022
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [season_year]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_season = calculated
+		mode: import
+		source = DISTINCT ( SELECTCOLUMNS ( fact_player_seasons, "season_year", fact_player_seasons[season_year] ) )
+
+	annotation PBI_Id = 518fc0697aaf40f883d6b233f5a25587
+

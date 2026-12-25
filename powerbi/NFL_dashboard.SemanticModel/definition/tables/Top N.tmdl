@@ -1,0 +1,18 @@
+table 'Top N'
+	lineageTag: b152d68f-33f9-4b0b-bda9-40511ef920cf
+
+	column Value
+		formatString: 0
+		lineageTag: e5893a41-2470-44f0-ad11-4fe119c70acf
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Top N' = calculated
+		mode: import
+		source = GENERATESERIES ( 5, 30, 5 )
+
+	annotation PBI_Id = 84c4384efdac4b28a0c437f5641d538d
+

@@ -1,0 +1,87 @@
+table dim_players
+	lineageTag: e9bdebda-5419-49e2-9a29-234ce1a20810
+
+	column player_id
+		dataType: string
+		lineageTag: d9da7e36-f2c9-404a-8f74-083a4f080e8a
+		summarizeBy: none
+		sourceColumn: player_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 811ed194-b80f-411a-bbe9-a7162dcba5f8
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column position
+		dataType: string
+		lineageTag: 1df30e06-4495-4340-bf8f-8b554574cf16
+		summarizeBy: none
+		sourceColumn: position
+
+		annotation SummarizationSetBy = Automatic
+
+	column draft_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1e237e4d-a6e4-483f-a4d7-8832685d6ded
+		summarizeBy: sum
+		sourceColumn: draft_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column height
+		dataType: int64
+		formatString: 0
+		lineageTag: de614572-0c1a-41c5-bfe8-ad8192f5f5af
+		summarizeBy: sum
+		sourceColumn: height
+
+		annotation SummarizationSetBy = Automatic
+
+	column weight
+		dataType: int64
+		formatString: 0
+		lineageTag: f3a849bb-010e-4c5f-927f-008735e6d373
+		summarizeBy: sum
+		sourceColumn: weight
+
+		annotation SummarizationSetBy = Automatic
+
+	column current_team
+		dataType: string
+		lineageTag: 5ea16d40-88ce-4159-bcea-3e3e349b7088
+		summarizeBy: none
+		sourceColumn: current_team
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e7d6438c-201e-4b57-95d2-8a875ede27dc
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: 6d0eb5b0-f54b-44d1-8a2b-a5aaa18c48f3
+			defaultHierarchy: LocalDateTable_6a7bde2e-b0eb-481a-82fd-31a679ddff3d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_players = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("aws-1-us-east-2.pooler.supabase.com:5432", "postgres"),
+				    public_dim_players = Source{[Schema="public",Item="dim_players"]}[Data]
+				in
+				    public_dim_players
+
+	changedProperty = Name
+

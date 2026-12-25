@@ -1,0 +1,266 @@
+table _Measures
+	lineageTag: 1711fc82-21c9-4144-8bdc-17feaebda6ce
+
+	measure Players = DISTINCTCOUNT ( fact_player_seasons[player_id] )
+		formatString: 0
+		lineageTag: 8fc56114-f996-461f-88f7-045fa8725240
+
+	measure 'Player Seasons' = COUNTROWS ( fact_player_seasons )
+		formatString: 0
+		lineageTag: 81eb50b6-732d-4005-93c4-0c487f3e9c31
+
+	measure 'Seasons Played' = DISTINCTCOUNT ( fact_player_seasons[season_year] )
+		formatString: 0
+		lineageTag: 27250979-ee15-4de6-ac9e-ec526df37d6b
+
+	measure Games = SUM ( fact_player_seasons[games] )
+		formatString: 0
+		lineageTag: cb2f6b06-da2e-4481-afec-9fd37d5cd678
+
+	measure Snaps = SUM ( fact_player_seasons[snaps] )
+		formatString: 0
+		lineageTag: fa7fb2cd-c1da-4bd9-81a2-2c1d70f0fa80
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Attempts = SUM ( fact_player_seasons[attempts] )
+		formatString: 0
+		lineageTag: be930474-a3b2-4d23-a903-7d507ea833bc
+
+	measure Yards = SUM ( fact_player_seasons[yards] )
+		formatString: 0
+		lineageTag: 18d59b6d-e568-4ccb-a552-cbf3390b4265
+
+	measure TDs = SUM ( fact_player_seasons[tds] )
+		formatString: 0
+		lineageTag: d6e7efce-98d6-4f2f-a93d-8434ffc84d3b
+
+	measure INTs = SUM ( fact_player_seasons[ints] )
+		formatString: 0
+		lineageTag: 026d59d8-82b0-40e2-a419-dd1b7c74fed5
+
+	measure 'Snap Efficiency' = DIVIDE ( [Yards], [Snaps] )
+		formatString: 0.00
+		lineageTag: 8a1639d8-0444-4b5b-b3ca-40f3fff71a4e
+
+	measure 'QB Yards per Attempt' =
+			
+			CALCULATE (
+			    DIVIDE ( [Yards], [Attempts] ),
+			    KEEPFILTERS ( dim_players[position] = "QB" ))
+		lineageTag: 8f1b17de-2ab9-45b9-b56c-ca7d90045c48
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Consistency Score' =
+			
+			VAR _scored =
+			    FILTER ( fact_player_seasons, NOT ISBLANK ( fact_player_seasons[consistency_score] ) )
+			RETURN
+			    DIVIDE (
+			        SUMX ( _scored, fact_player_seasons[consistency_score] * fact_player_seasons[games] ),
+			        SUMX ( _scored, fact_player_seasons[games] )
+			    )
+		formatString: 0
+		lineageTag: 311992c7-aa6e-4870-ac2e-a228df64021c
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Latest Season' = CALCULATE ( MAX ( fact_player_seasons[season_year] ), ALL ( fact_player_seasons ) )
+		formatString: 0
+		lineageTag: c90163b2-9613-4d3e-a0ac-e1e5e98c44c0
+
+	measure 'Snap Efficiency PY' =
+			
+			VAR _cur = MAX ( dim_season[season_year] )
+			RETURN
+			    CALCULATE ( [Snap Efficiency], dim_season[season_year] = _cur - 1 )
+		lineageTag: b2c1e6a6-21e3-49f7-9829-940f022f6cc3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Snap Efficiency YoY' = ```
+			
+			IF (
+			    NOT ISBLANK ( [Snap Efficiency] ) && NOT ISBLANK ( [Snap Efficiency PY] ),
+			    [Snap Efficiency] - [Snap Efficiency PY]
+			)
+			
+			```
+		lineageTag: e930f302-a2d1-4dca-a0f1-bf9c608380f6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Min Snaps Value' = SELECTEDVALUE ( 'Min Snaps'[Value], 300 )
+		formatString: 0
+		lineageTag: ae332dce-8bb1-4781-92ec-b1ac451bf588
+
+	measure 'Top N Value' = SELECTEDVALUE ( 'Top N'[Value], 10 )
+		formatString: 0
+		lineageTag: 6037610d-3d5f-49c2-9a57-c197948d0199
+
+	measure 'Efficiency Rank' =
+			
+			VAR _pool =
+			    FILTER (
+			        ALLSELECTED ( dim_players ),
+			        [Snaps] >= [Min Snaps Value]
+			    )
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_players[player_id] ) && [Snaps] >= [Min Snaps Value],
+			        RANKX ( _pool, [Snap Efficiency], , DESC, DENSE )
+			    )
+		formatString: 0
+		lineageTag: 3610a261-d1c2-43c6-b49c-0e158757f83d
+
+	measure 'Show In Leaderboard' =
+			
+			IF ( NOT ISBLANK ( [Efficiency Rank] ) && [Efficiency Rank] <= [Top N Value], 1 )
+		formatString: 0
+		lineageTag: 03aae2f0-cb00-461c-b133-39a81cf1ebeb
+
+	measure 'Season Range Label' =
+			
+			VAR _lo = MIN ( dim_season[season_year] )
+			VAR _hi = MAX ( dim_season[season_year] )
+			RETURN
+			    IF ( _lo = _hi, FORMAT ( _lo, "0" ), FORMAT ( _lo, "0" ) & "–" & FORMAT ( _hi, "0" ) )
+		lineageTag: 175047ef-5b1b-4f70-a85f-7ba7779c8f44
+
+	measure 'Leaderboard Title' = ```
+			
+			"Top " & [Top N Value] & " " & SELECTEDVALUE ( dim_players[position], "QB/WR" )
+			    & " by snap efficiency, " & [Season Range Label]
+			
+			```
+		lineageTag: 830816af-88bc-4d3a-85d6-3e285806ffd4
+
+	measure Team = SELECTEDVALUE ( fact_player_seasons[team], "Multiple" )
+		lineageTag: 9e88ad07-47a1-43f5-9114-6bf0b40f4b31
+
+	measure 'Last Refresh' = "Data refreshed " & FORMAT ( MAX ( fact_player_seasons[loaded_at] ), "mmm d, yyyy" )
+		lineageTag: 696a2897-ede9-4250-943a-cd1197d34bde
+
+	measure dim_season = DISTINCT ( SELECTCOLUMNS ( fact_player_seasons, "season_year", fact_player_seasons[season_year] ) )
+		formatString: 0
+		lineageTag: f81ed52f-8e40-4db6-ab99-ba3363db7734
+
+	measure 'Min Snaps' = GENERATESERIES ( 0, 1200, 50 )
+		formatString: 0
+		lineageTag: e3a3d863-a835-47f2-86f9-1a74c0c1b5d1
+
+	measure 'Top N' = GENERATESERIES ( 5, 30, 5 )
+		formatString: 0
+		lineageTag: 046b14af-727e-442d-9247-3a31f6011424
+
+	measure 'Top Efficiency Player' =
+			
+			VAR _top =
+			    TOPN (
+			        1,
+			        FILTER ( ALLSELECTED ( dim_players ), [Snaps] >= [Min Snaps Value] ),
+			        [Snap Efficiency], DESC
+			    )
+			RETURN
+			    MAXX ( _top, dim_players[name] )
+		lineageTag: ee57a2dc-b0ed-4757-bf6a-0a0cda088f2e
+
+	measure 'Top Efficiency Value' =
+			
+			VAR _top =
+			    TOPN (
+			        1,
+			        FILTER ( ALLSELECTED ( dim_players ), [Snaps] >= [Min Snaps Value] ),
+			        [Snap Efficiency], DESC
+			    )
+			RETURN
+			    MAXX ( _top, [Snap Efficiency] )
+		lineageTag: bb19e78c-454f-493a-8d97-4acc5d6e88ae
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Player Name' = SELECTEDVALUE ( dim_players[name], "Select a player" )
+		lineageTag: da170ef9-65d3-47aa-963e-5e182a22e016
+
+	measure 'Player Position' = SELECTEDVALUE ( dim_players[position], "" )
+		lineageTag: 5f3b40e2-aa07-43c8-8560-d64c765be464
+
+	measure 'Latest Team' =
+			
+			VAR _last = MAX ( fact_player_seasons[season_year] )
+			RETURN
+			    CALCULATE (
+			        SELECTEDVALUE ( fact_player_seasons[team], "Multiple" ),
+			        fact_player_seasons[season_year] = _last
+			    )
+		lineageTag: 97079345-fb47-494b-976f-95981b8655cf
+
+	measure 'Position Avg Snap Efficiency' =
+			
+			VAR _pos = SELECTEDVALUE ( dim_players[position] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _pos ),
+			        CALCULATE ( [Snap Efficiency], REMOVEFILTERS ( dim_players ), dim_players[position] = _pos )
+			    )
+		lineageTag: 6ffc8913-3de4-41be-9e49-a60f9648cdf9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Peer Percentile' =
+			
+			VAR _pos = SELECTEDVALUE ( dim_players[position] )
+			VAR _me  = [Snap Efficiency]
+			VAR _peers =
+			    CALCULATETABLE (
+			        VALUES ( dim_players[player_id] ),
+			        REMOVEFILTERS ( dim_players ),
+			        dim_players[position] = _pos
+			    )
+			VAR _vals =
+			    ADDCOLUMNS (
+			        _peers,
+			        "@eff", CALCULATE ( [Snap Efficiency], REMOVEFILTERS ( dim_players[name] ) )
+			    )
+			VAR _valid = FILTER ( _vals, NOT ISBLANK ( [@eff] ) )
+			VAR _n     = COUNTROWS ( _valid )
+			VAR _below = COUNTROWS ( FILTER ( _valid, [@eff] < _me ) )
+			RETURN
+			    IF ( NOT ISBLANK ( _me ) && _n > 1, DIVIDE ( _below, _n - 1 ) )
+		lineageTag: d5d85932-9186-4f8d-a876-b55256f94aa4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Team Color' =
+			
+			SWITCH (
+			    [Latest Team],
+			    "ARI", "#97233F", "ATL", "#A71930", "BAL", "#241773", "BUF", "#00338D",
+			    "CAR", "#0085CA", "CHI", "#0B162A", "CIN", "#FB4F14", "CLE", "#FF3C00",
+			    "DAL", "#003594", "DEN", "#FB4F14", "DET", "#0076B6", "GB",  "#203731",
+			    "HOU", "#03202F", "IND", "#002C5F", "JAX", "#006778", "KC",  "#E31837",
+			    "LA",  "#FFA300", "STL", "#FFA300", "LAC", "#0080C6", "SD",  "#0080C6",
+			    "LV",  "#000000", "OAK", "#000000", "MIA", "#008E97", "MIN", "#4F2683",
+			    "NE",  "#002244", "NO",  "#D3BC8D", "NYG", "#0B2265", "NYJ", "#125740",
+			    "PHI", "#004C54", "PIT", "#FFB612", "SEA", "#69BE28", "SF",  "#AA0000",
+			    "TB",  "#D50A0A", "TEN", "#4B92DB", "WAS", "#5A1414",
+			    "#6C757D"
+			)
+		lineageTag: 97ace71f-96c3-41fa-9ef3-3cb8621f7808
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "Players =DISTINCTCOUNT ( fact_player_seasons[player_id] )"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"Players =DISTINCTCOUNT ( fact_player_seasons[player_id] )"})
+				in
+				    #"Removed Columns"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
