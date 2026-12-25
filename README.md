@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Sunny53/nfl-stats-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Sunny53/nfl-stats-pipeline/actions/workflows/ci.yml)
 
-An end-to-end analytics project on NFL quarterback and wide receiver performance. A Python ETL pipeline pulls weekly player stats and offensive snap counts, joins them across datasets, computes custom efficiency and consistency metrics, and loads a star-schema PostgreSQL database. Two front ends: an interactive **Power BI report** for analysis and a **Streamlit app** with 12 leaderboard views.
+An end-to-end analytics project on NFL quarterback and wide receiver performance. A Python ETL pipeline pulls weekly player stats and offensive snap counts, joins them across datasets, computes custom efficiency and consistency metrics, and loads a star-schema PostgreSQL database. The data feeds an interactive **Power BI report** and a **Streamlit app** with 12 leaderboard views.
 
 [**Power BI report**](https://app.powerbi.com/view?r=eyJrIjoiNzhiZDEyNmItNmViNy00MmZiLWE2MzUtMDljNTg5ZDgzOTUzIiwidCI6IjQ3YjVmODA0LWRjNGQtNGFjYi05NTQ2LTgyMjM3ZTJkNGViOCIsImMiOjZ9) | [**PDF of the report**](docs/NFL_dashboard.pdf) | [**Streamlit app**](https://nfl-stats-pipeline.streamlit.app/) (free hosting: if the app has been idle, click the wake-up button and give it about 30 seconds) 
 
@@ -47,7 +47,7 @@ Because the two calculate multi-season values differently, career numbers can di
 ### Power BI report
 
 * **Model:** a star schema with `dim_players`, `dim_season` and `fact_player_seasons`, connected to Supabase through a read-only Postgres role.
-* **DAX techniques:** ratio measures built from base totals, `RANKX` with `ALLSELECTED`, what-if parameters (minimum snaps, Top N), a field parameter metric switcher, prior-year comparison, dynamic titles, conditional team colors, and drill-through to a player profile.
+* **DAX techniques:** ratio measures built from base totals, `RANKX` with `ALLSELECTED`, what-if parameters (minimum snaps, Top N), dynamic titles, conditional team colors, and drill-through to a player profile.
 * **Pages:** Overview (league trend and KPIs), Leaderboards, Efficiency vs Consistency (scatter), Player Profile (drill-through, compared with the position average), and a Methodology page.
 * **Source:** the report project is in [`powerbi/`](powerbi/) as a Power BI Project (`.pbix`), so the model and measures are readable in the repo. The DAX is also in [`powerbi/nfl_measures.dax`](powerbi/nfl_measures.dax).
 
@@ -119,8 +119,8 @@ Schema definitions live in `database/schema.sql` and the leaderboard views in `d
 **Consistency Score**: how steady a player is week to week, based on the Coefficient of Variation (CV) of weekly yards, computed from game-level data *before* it is aggregated to seasons.
 
 ```
-CV = std\_dev(weekly\_yards) / mean(weekly\_yards)
-consistency\_score = max(0, 100 - (CV x 100))
+CV = std_dev(weekly_yards) / mean(weekly_yards)
+consistency_score = max(0, 100 - (CV x 100))
 ```
 
 |Score|Reading|
@@ -189,14 +189,14 @@ when deploying.
 Create a `.env` file in the project root:
 
 ```
-SUPABASE\_DB\_URL=your\_supabase\_connection\_string
+SUPABASE_DB_URL=your_supabase_connection_string
 ```
 
 Then run the pipeline and the app:
 
 ```bash
 python -m etl.pipeline
-python -m streamlit run streamlit\_app/app.py
+python -m streamlit run streamlit_app/app.py
 ```
 
 ### Open the Power BI project
@@ -221,12 +221,12 @@ nfl-stats-pipeline/
 │   ├── transform.py      # Weekly -> seasonal, metrics, thresholds
 │   ├── load.py           # Writes to Supabase
 │   ├── pipeline.py       # Orchestrates ETL
-│   └── deploy\_views.py   # Deploys the SQL views
+│   └── deploy_views.py   # Deploys the SQL views
 ├── database/
 │   ├── schema.sql        # Table definitions
 │   └── views.sql         # Leaderboard views
 ├── powerbi/              # Power BI project (.pbip) and DAX measures
-├── streamlit\_app/        # Streamlit app
+├── streamlit_app/        # Streamlit app
 ├── docs/                 # Screenshots and PDF export of the report
 ├── tests/                # Unit tests
 └── .github/workflows/    # CI
@@ -234,19 +234,19 @@ nfl-stats-pipeline/
 
 ## Roadmap
 
-* \[x] Real snap counts, regular-season filtering, dynamic seasons
-* \[x] Real consistency score from weekly data
-* \[x] 12 SQL leaderboard views
-* \[x] Unit tests and CI
-* \[x] Migrate extraction from `nfl_data_py` to `nflreadpy`; include the latest completed season
-* \[x] Power BI report with DAX measures, drill-through, and a methodology page
-* \[ ] Weekly fact table (`fact_player_weeks`) with the team on every game, to fix split-team seasons and recompute multi-season consistency from weekly data
-* \[ ] Current-season time split: add an in-progress "Current season" option alongside 1 year, 5 year, and Career in the leaderboards. It would pull the live season from nflreadpy (player stats refresh nightly after game days), use thresholds scaled to games played so far, label results as in progress, and keep the season out of the 5-year and Career views until it finishes.
-* \[ ] Scheduled in-season refresh: run the pipeline weekly during the season with a GitHub Actions workflow, using the database connection string stored as a repository secret.
-* \[ ] Clutch Performance Index
-* \[ ] Value Per Dollar (production relative to salary via OverTheCap)
-* \[ ] Fatigue Factor (short rest, travel distance, weather)
-* \[ ] Momentum Shifts (big play analysis)
+* [x] Real snap counts, regular-season filtering, dynamic seasons
+* [x] Real consistency score from weekly data
+* [x] 12 SQL leaderboard views
+* [x] Unit tests and CI
+* [x] Migrate extraction from `nfl_data_py` to `nflreadpy`; include the latest completed season
+* [x] Power BI report with DAX measures, drill-through, and a methodology page
+* [ ] Weekly fact table (`fact_player_weeks`) with the team on every game, to fix split-team seasons and recompute multi-season consistency from weekly data
+* [ ] Current-season time split: add an in-progress "Current season" option alongside 1 year, 5 year, and Career in the leaderboards. It would pull the live season from nflreadpy (player stats refresh nightly after game days), use thresholds scaled to games played so far, label results as in progress, and keep the season out of the 5-year and Career views until it finishes.
+* [ ] Scheduled in-season refresh: run the pipeline weekly during the season with a GitHub Actions workflow, using the database connection string stored as a repository secret.
+* [ ] Clutch Performance Index
+* [ ] Value Per Dollar (production relative to salary via OverTheCap)
+* [ ] Fatigue Factor (short rest, travel distance, weather)
+* [ ] Momentum Shifts (big play analysis)
 
 ## Data source
 
