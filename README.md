@@ -63,8 +63,7 @@ Because the two calculate multi-season values differently, career numbers can di
 
 ![Player Profile page: a player against the position average](docs/images/powerbi-profile.png)
 
-![Methodology page:](docs/images/powerbi-methodology.png)
-
+![Methodology page](docs/images/powerbi-methodology.png)
 
 ### Streamlit
 
@@ -169,7 +168,7 @@ git clone https://github.com/Sunny53/nfl-stats-pipeline.git
 cd nfl-stats-pipeline
 # Use Python 3.11 (matches .python-version and CI).
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\\Scripts\\activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
