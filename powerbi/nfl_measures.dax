@@ -5,8 +5,6 @@
 //   - Calculated tables: Modeling > New table
 //   - Measures: create a blank table named _Measures (Home > Enter data),
 //     then right-click it > New measure
-// Not run in Power BI here: paste, check for red squiggles, and
-// tie out against the Streamlit app (see build guide).
 // =====================================================================
 
 
@@ -172,14 +170,6 @@ Last Refresh = "Data refreshed " & FORMAT ( MAX ( fact_player_seasons[loaded_at]
 
 
 // =====================================================================
-// FIELD PARAMETER (build with the UI, not by hand)
-// Modeling > New parameter > Fields. Add: Snap Efficiency,
-// QB Yards per Attempt, Consistency Score, Yards, TDs. Name it "Metric".
-// Then use it as the value field in leaderboard visuals.
-// =====================================================================
-
-
-// =====================================================================
 // ADDED FOR OVERVIEW + PLAYER PROFILE PAGES
 // =====================================================================
 
@@ -234,7 +224,7 @@ RETURN
     )
 
 // STRETCH: share of same-position players this player beats (0 to 1).
-// Format as percentage. Not tested here; send me any error.
+// Format as percentage.
 // === MEASURE: Peer Percentile
 Peer Percentile =
 VAR _pos = SELECTEDVALUE ( dim_players[position] )
